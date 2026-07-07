@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f4f7fb, #e9eef8);
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #111827;
+        }
+
+        .nav-link {
+            display: inline-block;
+            margin-bottom: 16px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .panel {
+            background: #f9fbff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .details-card {
+            padding: 16px;
+            border: 1px solid #badbcc;
+            background-color: #d1e7dd;
+            border-radius: 10px;
+        }
+
+        .message-box {
+            color: #664d03;
+            background-color: #fff3cd;
+            padding: 12px 14px;
+            border: 1px solid #ffecb5;
+            border-radius: 10px;
+        }
+
+        button {
+            margin-top: 12px;
+            font-size: 14px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: none;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        pre {
+            word-break: break-all;
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a class="nav-link" href="index.html">← Back to Home</a>
+        <h1>My Profile Details</h1>
+        <div class="panel">
+            <div id="detailsContainer" class="details-card" style="display: none;">
+                <h3>Successfully Authenticated!</h3>
+                <p><strong>Decoded User Session Claims:</strong></p>
+                <ul>
+                    <li><strong>User Email (Subject):</strong> <span id="detailEmail"></span></li>
+                    <li><strong>Issued At:</strong> <span id="detailIat"></span></li>
+                    <li><strong>Expires At:</strong> <span id="detailExp"></span></li>
+                </ul>
+                <p><strong>Raw JWT Token:</strong></p>
+                <pre id="rawToken"></pre>
+                <button onclick="logout()">Logout / Clear Token</button>
+            </div>
+            <div id="noDetailsMessage" class="message-box">
+                Please log in above to view your profile details.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const baseUrl = (window.location.protocol === 'file:' || !window.location.origin || window.location.origin === 'null')
+            ? 'http://localhost:8080'
+            : window.location.origin;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedToken = localStorage.getItem('jwt_token');
+            if (savedToken) {
+                displayDetails(savedToken);
+            }
+        });
+
+        function displayDetails(token) {
+            try {
+                const parts = token.split('.');
+                if (parts.length !== 3) return;
+
+                const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+
+                document.getElementById('detailEmail').innerText = payload.sub || 'N/A';
+                document.getElementById('detailIat').innerText = payload.iat ? new Date(payload.iat * 1000).toLocaleString() : 'N/A';
+                document.getElementById('detailExp').innerText = payload.exp ? new Date(payload.exp * 1000).toLocaleString() : 'N/A';
+                document.getElementById('rawToken').innerText = token;
+
+                document.getElementById('detailsContainer').style.display = 'block';
+                document.getElementById('noDetailsMessage').style.display = 'none';
+            } catch (e) {
+                console.error('Failed to decode token', e);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('jwt_token');
+            document.getElementById('detailsContainer').style.display = 'none';
+            document.getElementById('noDetailsMessage').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

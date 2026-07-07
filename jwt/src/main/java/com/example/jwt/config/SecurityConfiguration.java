@@ -34,7 +34,7 @@ public class SecurityConfiguration
         .cors(cors-> cors.configurationSource(corsConfigurationSource()))
         .csrf(csrf->csrf.disable())
         .authorizeHttpRequests(auth -> auth 
-            .requestMatchers("/api/v1/auth/**", "/index.html", "/static/**", "/").permitAll()
+            .requestMatchers("/api/v1/auth/**", "/", "/index.html", "/register.html", "/login.html", "/profile.html", "/static/**", "/**/*.html").permitAll()
             .anyRequest().authenticated()
         )
         .sessionManagement(session -> session

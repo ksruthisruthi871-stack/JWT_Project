@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f4f7fb, #e9eef8);
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #111827;
+        }
+
+        .nav-link {
+            display: inline-block;
+            margin-bottom: 16px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .panel {
+            background: #f9fbff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        form {
+            display: grid;
+            gap: 12px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #374151;
+        }
+
+        input, select, button {
+            font-size: 14px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .message-box {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .success {
+            background: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a class="nav-link" href="index.html">← Back to Home</a>
+        <h1>User Registration</h1>
+        <div class="panel">
+            <form id="registerForm">
+                <p>
+                    <label>Name:</label><br>
+                    <input type="text" name="name" required>
+                </p>
+                <p>
+                    <label>Email:</label><br>
+                    <input type="email" name="email" required>
+                </p>
+                <p>
+                    <label>Password:</label><br>
+                    <input type="password" name="password" required>
+                </p>
+                <p>
+                    <label>Role:</label><br>
+                    <select name="role">
+                        <option value="USER">USER</option>
+                        <option value="ADMIN">ADMIN</option>
+                    </select>
+                </p>
+                <button type="submit">Register</button>
+            </form>
+        </div>
+        <div id="message" class="message-box"></div>
+    </div>
+
+    <script>
+        const baseUrl = (window.location.protocol === 'file:' || !window.location.origin || window.location.origin === 'null')
+            ? 'http://localhost:8080'
+            : window.location.origin;
+
+        document.getElementById('registerForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new URLSearchParams(new FormData(form));
+            const messageBox = document.getElementById('message');
+
+            try {
+                const response = await fetch(`${baseUrl}/api/v1/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.token) {
+                    localStorage.setItem('jwt_token', data.token);
+                    messageBox.className = 'message-box success';
+                    messageBox.textContent = 'Registration successful!';
+                    messageBox.style.display = 'block';
+                    form.reset();
+                } else {
+                    messageBox.className = 'message-box error';
+                    messageBox.textContent = data.message || 'Registration failed.';
+                    messageBox.style.display = 'block';
+                }
+            } catch (error) {
+                messageBox.className = 'message-box error';
+                messageBox.textContent = 'Network error: ' + error.message;
+                messageBox.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
